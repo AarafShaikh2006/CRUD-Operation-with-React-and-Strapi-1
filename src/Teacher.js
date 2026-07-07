@@ -84,10 +84,95 @@ function Teacher() {
       });
   };
 
+  let deleteTeacher=(e) => {
+
+    document.getElementById("loader").innerHTML=`<div className="d-flex justify-content-center">
+                                                  <div className="spinner-border" role="status">
+                                                    <span className="visually-hidden">Loading...</span>
+                                                  </div>
+                                                </div>`
+
+    let x=e.target.closest('tr')
+
+    console.log(e.target.closest('tr').querySelector('td:first-child').innerHTML);
+
+    let deleteId=e.target.closest('tr').querySelector('td:first-child').innerHTML
+
+
+//     const swalWithBootstrapButtons = Swal.mixin({
+//   customClass: {
+//     confirmButton: "btn btn-success",
+//     cancelButton: "btn btn-danger"
+//   },
+
+
+
+//   buttonsStyling: false
+// });
+//   swalWithBootstrapButtons.fire({
+//     title: "Are you sure?",
+//     text: "You won't be able to revert this!",
+//     icon: "warning",
+//     showCancelButton: true,
+//     confirmButtonText: "Yes, delete it!",
+//     cancelButtonText: "No, cancel!",
+//     reverseButtons: true
+//   }).then((result) => {
+//     if (result.isConfirmed) swalWithBootstrapButtons.fire({
+//       title: "Deleted!",
+//       text: "Your file has been deleted.",
+//       icon: "success"
+//     });
+//     else if (result.dismiss === Swal.DismissReason.cancel)
+//   /* Read more about handling dismissals below */
+//     swalWithBootstrapButtons.fire({
+//       title: "Cancelled",
+//       text: "Your imaginary file is safe :)",
+//       icon: "error"
+//     });
+//   });
+
+  let ans=window.confirm("Are you sure  Do you really want to delete")
+
+  console.log(typeof ans);
+
+  if (ans === true) {
+    // Call the delete Rest Api
+
+    fetch(`http://localhost:1337/api/teachers/${deleteId}`,{
+      method:"DELETE"
+    })
+    .then((res)=>{
+      
+      // This json() function make the incoming data into json readable 
+      return res.json();
+    })
+    .then((data)=>{
+      x.remove()
+      console.log(data);
+      document.getElementById("loader").innerHTML=``
+      alert('Deleted Successfully')
+      
+    })
+    .catch((err)=>{
+
+    })
+
+  }else{
+    console.log('Not ok');
+  }
+  }
+
   //2.2 function definition area
 
   //2.3 Return statement
   return (
+    <>
+    
+    <div id="loader">
+      
+    </div>
+
     <div className="container mt-5">
       <div className="row justify-content-center">
         <div className="col-md-6">
@@ -127,6 +212,7 @@ function Teacher() {
                   <th scope="col">#</th>
                   <th scope="col">Name</th>
                   <th scope="col">CreatedAt</th>
+                  <th scope="col">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -136,6 +222,11 @@ function Teacher() {
                       <td>{cv.id}</td>
                       <td>{cv.name}</td>
                       <td>{cv.createdAt}</td>
+                      <td className="d-flex gap-4">
+                        <button className="btn btn-success btn-sm">View</button>
+                        <button className="btn btn-primary btn-sm">Edit</button>
+                        <button className="btn btn-danger btn-sm" onClick={(e)=>{deleteTeacher(e)}}>Delete</button>
+                      </td>
                     </tr>;
                   })
                 }
@@ -145,6 +236,7 @@ function Teacher() {
         </div>
       </div>
     </div>
+    </>
   );
 }
 // 3.Export Area
